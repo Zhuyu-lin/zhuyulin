@@ -1,0 +1,9 @@
+{
+  "name": "zhuyulin",
+  "compatibility_date": "2026-12-27",
+  "assets": { "directory": "./public" },
+  "routes": [
+    { "pattern": "zhuyulin.com", "custom_domain": true },
+    { "pattern": "www.zhuyulin.com", "custom_domain": true }
+  ]
+}
