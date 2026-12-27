@@ -1,0 +1,5 @@
+:HL["/_next/static/css/2d41849e7ec3a799.css","style"]
+:HL["/_next/static/css/6b3d328c2b22b9d8.css","style"]
+:HL["/_next/static/css/5b7b6119d9f7a46f.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"works","param":null,"prefetchHints":4192,"slots":{"children":{"name":"slug","param":{"type":"d","key":"daybreak","siblings":[]},"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}}}},"staleTime":300,"buildId":"DOZ4v9r8Sug9K39bZKOjD"}

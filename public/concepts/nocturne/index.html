@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOCTURNE 夜潮</title>
+<meta name="description" content="NOCTURNE 夜潮香氛概念活動頁。今晚煮魚網頁製作概念作品。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Noto+Serif+TC:wght@300;500&display=swap" rel="stylesheet">
+<style>
+/* One-page campaign: scrolling is the playhead of a 15-second ad, then materials, then the preorder. */
+:root {
+  --basalt: #0a0c0e;
+  --tar: #15130f;
+  --amber: #d9a44e;
+  --moon: #f1e4c6;
+  --haze: #9a917f;
+  --rule: rgba(241, 228, 198, 0.16);
+  --display: 'Italiana', 'Didot', 'Bodoni 72', 'Times New Roman', serif;
+  --body: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --gutter: clamp(18px, 5vw, 72px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--basalt); }
+body {
+  margin: 0;
+  background: var(--basalt);
+  color: var(--moon);
+  font: 300 1rem/1.9 var(--body);
+  letter-spacing: 0.04em;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+img { max-width: 100%; display: block; }
+
+/* Top bar */
+.bar {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) var(--gutter) 16px;
+  background: linear-gradient(to bottom, rgba(10, 12, 14, 0.85), transparent);
+}
+.mark { font: 400 1.375rem/1 var(--display); letter-spacing: 0.32em; text-decoration: none; }
+.mark small { font: 300 0.8125rem var(--body); letter-spacing: 0.3em; margin-left: 10px; color: var(--haze); }
+.bar-cta {
+  font-size: 0.875rem; text-decoration: none; padding: 9px 18px;
+  border: 1px solid rgba(217, 164, 78, 0.6); border-radius: 999px; color: var(--moon);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.bar-cta:hover { background: var(--amber); color: var(--basalt); }
+
+/* The film: a sticky stage scrubbed by scroll */
+.film { position: relative; height: 520vh; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
+.sea { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.shot {
+  position: absolute; inset: 0; z-index: 1;
+  transform-origin: var(--ox, 75%) var(--oy, 55%);
+  transform: scale(var(--s, 2.4));
+  opacity: var(--o, 0);
+  filter: brightness(var(--b, 0.3));
+  will-change: transform, opacity, filter;
+}
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 74%; }
+.shot::after {
+  /* light sliding along the bottle edge (segment 3) */
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent calc(var(--sweep, -20) * 1% - 6%), rgba(255, 214, 140, 0.32) calc(var(--sweep, -20) * 1%), transparent calc(var(--sweep, -20) * 1% + 6%));
+  mix-blend-mode: screen; pointer-events: none;
+}
+.vignette { position: absolute; inset: 0; z-index: 2; background: radial-gradient(ellipse 80% 70% at 55% 60%, transparent 40%, rgba(10, 12, 14, 0.85) 100%); pointer-events: none; }
+
+.subs { position: absolute; left: 0; right: 0; bottom: clamp(88px, 15vh, 150px); z-index: 4; text-align: center; padding: 0 var(--gutter); }
+.subs p {
+  position: absolute; left: 0; right: 0; margin: 0; padding: 0 var(--gutter);
+  font: 500 clamp(1.375rem, 3.2vw, 2.5rem)/1.5 var(--body); letter-spacing: 0.12em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 0.7s ease, transform 0.9s var(--ease);
+}
+.subs p.on { opacity: 1; transform: none; }
+
+.wordmark {
+  position: absolute; left: 0; right: 0; top: 11vh; z-index: 4; text-align: center;
+  opacity: var(--wm, 0);
+}
+.wordmark strong {
+  display: block; font: 400 clamp(2.5rem, 7.4vw, 7rem)/1 var(--display);
+  letter-spacing: calc(0.18em + (1 - var(--wm, 0)) * 0.6em);
+  margin-right: calc(-0.18em - (1 - var(--wm, 0)) * 0.6em);
+}
+.wordmark span { display: block; margin-top: 14px; font-size: clamp(1rem, 1.6vw, 1.25rem); letter-spacing: 0.9em; color: var(--amber); }
+
+.playhead {
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); z-index: 4;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px;
+  font-size: 0.8125rem; color: var(--haze);
+}
+.tc { font: 400 1.125rem/1 var(--display); letter-spacing: 0.12em; color: var(--moon); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 1px; background: var(--rule); }
+.track i { position: absolute; left: 0; top: 0; height: 1px; width: calc(var(--p, 0) * 100%); background: var(--amber); }
+.track b { position: absolute; top: -3px; width: 1px; height: 7px; background: var(--rule); }
+.note { min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hint { position: absolute; left: 50%; top: 52%; z-index: 4; transform: translate(-50%, -50%); font-size: 0.875rem; color: var(--haze); letter-spacing: 0.3em; opacity: calc(1 - var(--p, 0) * 12); text-align: center; }
+.hint::after { content: ''; display: block; width: 1px; height: 46px; margin: 14px auto 0; background: linear-gradient(var(--amber), transparent); animation: drip 2.2s ease-in-out infinite; }
+@keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+/* Materials: a moonlight spotlight follows the pointer */
+.materials, .reserve { scroll-margin-top: 70px; }
+.materials { padding: clamp(96px, 14vw, 180px) var(--gutter); }
+.wrap { max-width: 1280px; margin: 0 auto; }
+.materials h2, .reserve h2 {
+  margin: 0; font: 500 clamp(1.75rem, 3.6vw, 3rem)/1.4 var(--body); letter-spacing: 0.1em; text-wrap: balance;
+}
+.lede { margin: 16px 0 0; max-width: 32em; color: var(--haze); }
+.swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); margin-top: clamp(40px, 5vw, 64px); }
+.swatch { margin: 0; }
+.swatch-img {
+  position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--tar);
+  --mx: 50%; --my: 50%;
+}
+.swatch-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.32) saturate(0.7); transition: filter 0.6s ease; }
+.swatch-img .lit {
+  position: absolute; inset: 0; filter: brightness(1.05);
+  -webkit-mask-image: radial-gradient(circle 34% at var(--mx) var(--my), #000 30%, transparent 100%);
+          mask-image: radial-gradient(circle 34% at var(--mx) var(--my), #000 30%, transparent 100%);
+  opacity: 0; transition: opacity 0.5s ease;
+}
+.swatch:hover .lit, .swatch.is-lit .lit, .swatch:focus-within .lit { opacity: 1; }
+.swatch figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; }
+.swatch figcaption strong { font-weight: 500; font-size: 1.125rem; letter-spacing: 0.1em; }
+.swatch figcaption span { color: var(--haze); font-size: 0.875rem; }
+.swatch button { all: unset; position: absolute; inset: 0; cursor: crosshair; }
+
+/* Preorder */
+.reserve { padding: clamp(96px, 12vw, 160px) var(--gutter); border-top: 1px solid var(--rule); background: radial-gradient(ellipse 50% 60% at 80% 0%, rgba(217, 164, 78, 0.12), transparent 70%), var(--basalt); }
+.reserve-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 10px 24px; margin: 28px 0 0; color: var(--haze); }
+.facts dt { color: var(--moon); }
+.facts dd { margin: 0; }
+form { display: grid; gap: 18px; }
+label { display: grid; gap: 8px; font-size: 0.875rem; color: var(--haze); }
+input, select {
+  width: 100%; min-height: 50px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 2px;
+  background: rgba(241, 228, 198, 0.04); color: var(--moon); font: 300 1rem var(--body);
+}
+input:focus, select:focus { border-color: var(--amber); outline: none; }
+.submit {
+  min-height: 54px; border: 0; border-radius: 2px; background: var(--amber); color: var(--basalt);
+  font: 500 1rem var(--body); letter-spacing: 0.2em; cursor: pointer; transition: filter 0.2s ease;
+}
+.submit:hover { filter: brightness(1.08); }
+.done { margin: 0; padding: 16px 18px; border-left: 2px solid var(--amber); background: rgba(217, 164, 78, 0.08); }
+.error { margin: 0; color: #f0a48a; font-size: 0.875rem; }
+
+footer { padding: 40px var(--gutter) calc(40px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); color: var(--haze); font-size: 0.8125rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
+
+@media (max-width: 760px) {
+  .mark small { display: none; }
+  .swatches, .reserve-grid { grid-template-columns: 1fr; }
+  .swatch-img { aspect-ratio: 4 / 3; }
+  .note { display: none; }
+  .playhead { grid-template-columns: auto 1fr; }
+  .wordmark { top: 13vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film { height: auto; }
+  .stage { position: relative; height: 100svh; }
+  .shot { --s: 1; --o: 1; --b: 1; }
+  .subs p, .hint::after { transition: none; animation: none; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="mark" href="#top" aria-label="NOCTURNE 夜潮，回到頂端">NOCTURNE<small>夜潮</small></a>
+  <a class="bar-cta" href="#reserve">預約試香</a>
+</header>
+
+<main id="top">
+  <section class="film" aria-label="15 秒形象片，向下捲動播放">
+    <div class="stage">
+      <canvas class="sea" aria-hidden="true"></canvas>
+      <div class="shot"><img src="key.webp" alt="夜海岩石上的 NOCTURNE 香水瓶，背後是琥珀色的月光倒影" width="1086" height="1448"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="wordmark" aria-hidden="true"><strong>NOCTURNE</strong><span>夜潮</span></div>
+      <div class="subs" aria-live="polite">
+        <p class="on">有些夜晚，不必說太多。</p>
+        <p>讓夜晚，留下你的氣息。</p>
+        <p>一束光，一段只屬於你的夜。</p>
+        <p>第一批 300 瓶，即將上市。</p>
+      </div>
+      <div class="hint" aria-hidden="true">向下捲動播放</div>
+      <div class="playhead" aria-hidden="true">
+        <span class="tc">00:00 / 00:15</span>
+        <span class="track"><i></i><b style="left:20%"></b><b style="left:46.6%"></b><b style="left:73.3%"></b></span>
+        <span class="note">黑色海面，一道琥珀光緩慢出現</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="materials" aria-labelledby="materials-title">
+    <div class="wrap">
+      <h2 id="materials-title">三種材質，一個夜晚。</h2>
+      <p class="lede">香氣看不見，所以我們用材質說。移動游標，用月光照亮它們；手機上捲到哪裡，光就照到哪裡。</p>
+      <div class="swatches">
+        <figure class="swatch">
+          <div class="swatch-img"><img src="glass.webp" alt="" aria-hidden="true"><img class="lit" src="glass.webp" alt="煙黑玻璃瓶身的近照"><button type="button" aria-label="照亮煙黑玻璃"></button></div>
+          <figcaption><strong>煙黑玻璃</strong><span>安靜而有重量</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <div class="swatch-img"><img src="rock.webp" alt="" aria-hidden="true"><img class="lit" src="rock.webp" alt="濕潤黑石的近照"><button type="button" aria-label="照亮濕潤黑石"></button></div>
+          <figcaption><strong>濕潤黑石</strong><span>觸覺與自然感</span></figcaption>
+        </figure>
+        <figure class="swatch">
+          <div class="swatch-img"><img src="light.webp" alt="" aria-hidden="true"><img class="lit" src="light.webp" alt="海面上的琥珀色月光倒影"><button type="button" aria-label="照亮琥珀反光"></button></div>
+          <figcaption><strong>琥珀反光</strong><span>餘韻與記憶</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="reserve" id="reserve" aria-labelledby="reserve-title">
+    <div class="wrap reserve-grid">
+      <div>
+        <h2 id="reserve-title">第一批 300 瓶，先留給你。</h2>
+        <p class="lede">留下聯絡方式，正式上市前會先寄試香卡給你。</p>
+        <dl class="facts">
+          <dt>容量</dt><dd>50 ml 淡香精</dd>
+          <dt>第一批</dt><dd>300 瓶</dd>
+          <dt>試香卡</dt><dd>預約者免費寄送</dd>
+        </dl>
+      </div>
+      <form id="reserve-form" novalidate>
+        <label for="r-name">怎麼稱呼你<input id="r-name" name="name" autocomplete="name" required></label>
+        <label for="r-email">Email<input id="r-email" name="email" type="email" autocomplete="email" required></label>
+        <label for="r-time">想在什麼時候試香
+          <select id="r-time" name="time">
+            <option>睡前</option>
+            <option>下班後</option>
+            <option>週末夜晚</option>
+          </select>
+        </label>
+        <p class="error" id="r-error" hidden></p>
+        <button class="submit" type="submit">預約試香</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>NOCTURNE 夜潮是今晚煮魚的自主概念作品，不是真實品牌，表單不會送出任何資料。</span>
+    <a href="/">網頁設計與製作：今晚煮魚</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  /* Sea: amber moonlight broken into ripples, drawn on canvas */
+  const canvas = document.querySelector('.sea');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1, glow = 0.7;
+  const size = () => {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  const draw = (t) => {
+    ctx.fillStyle = '#0a0c0e';
+    ctx.fillRect(0, 0, W, H);
+    const horizon = H * 0.42;
+    const cx = W * 0.62;
+    for (let y = horizon; y < H; y += 3) {
+      const depth = (y - horizon) / (H - horizon);
+      const spread = 30 + depth * W * 0.22;
+      const rows = 2 + Math.floor(depth * 4);
+      for (let k = 0; k < rows; k++) {
+        const seed = Math.sin(y * 12.9898 + k * 78.233) * 43758.5453;
+        const r = seed - Math.floor(seed);
+        const drift = Math.sin(t * 0.0009 + y * 0.05 + k) * 14 * (0.4 + depth);
+        const x = cx + (r - 0.5) * 2 * spread + drift;
+        const len = 6 + r * 34 * (0.4 + depth);
+        const flicker = 0.5 + 0.5 * Math.sin(t * 0.003 + r * 40 + y);
+        const a = glow * flicker * (1 - Math.abs(r - 0.5) * 1.6) * (0.35 + depth * 0.65);
+        if (a <= 0.02) continue;
+        ctx.fillStyle = `rgba(217, 164, 78, ${a.toFixed(3)})`;
+        ctx.fillRect(x, y, len, 1.4);
+      }
+    }
+  };
+  let raf = 0, visible = true;
+  const loop = (t) => { draw(t); raf = requestAnimationFrame(loop); };
+  size();
+  addEventListener('resize', () => { size(); if (reduced) draw(0); });
+  if (reduced) draw(0); else raf = requestAnimationFrame(loop);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (reduced) return;
+    cancelAnimationFrame(raf);
+    if (visible) raf = requestAnimationFrame(loop);
+  }).observe(canvas);
+
+  /* Scroll is the playhead */
+  const film = document.querySelector('.film');
+  const stage = document.querySelector('.stage');
+  const subs = [...document.querySelectorAll('.subs p')];
+  const tc = document.querySelector('.tc');
+  const note = document.querySelector('.note');
+  const notes = ['黑色海面，一道琥珀光緩慢出現', '推近濕潤岩石與玻璃折射，揭示瓶身', '瓶身停留，光線沿邊緣滑過', '回到完整構圖，品牌字樣落版'];
+  const cuts = [0, 3, 7, 11, 15];
+  let seg = -1;
+  const render = () => {
+    const span = film.offsetHeight - innerHeight;
+    const p = reduced ? 1 : clamp(-film.getBoundingClientRect().top / Math.max(1, span));
+    const sec = p * 15;
+    const s = Math.min(3, cuts.findIndex((c, i) => sec < cuts[i + 1]) === -1 ? 3 : cuts.findIndex((c, i) => sec < cuts[i + 1]));
+    const local = clamp((sec - cuts[s]) / (cuts[s + 1] - cuts[s]));
+    let scale, ox, oy, op, br, sweep = -20, wm = 0;
+    if (s === 0) { scale = 2.4; ox = 75; oy = 55; op = ease(clamp(local * 1.4 - 0.4)) * 0.85; br = lerp(0.2, 0.7, local); glow = lerp(0.7, 1, local); }
+    else if (s === 1) { const e = ease(local); scale = lerp(2.4, 1.6, e); ox = lerp(75, 47, e); oy = lerp(55, 70, e); op = lerp(0.85, 1, e); br = lerp(0.7, 1, e); glow = lerp(0.9, 0.4, e); }
+    else if (s === 2) { scale = lerp(1.6, 1.35, local); ox = 47; oy = 70; op = 1; br = 1; sweep = lerp(-20, 120, local); glow = 0.4; }
+    else { const e = ease(local); scale = lerp(1.35, 1, e); ox = 47; oy = lerp(70, 74, e); op = 1; br = lerp(1, 0.78, e); wm = e; glow = 0.3; }
+    stage.style.setProperty('--s', scale.toFixed(3));
+    stage.style.setProperty('--ox', ox.toFixed(1) + '%');
+    stage.style.setProperty('--oy', oy.toFixed(1) + '%');
+    stage.style.setProperty('--o', op.toFixed(3));
+    stage.style.setProperty('--b', br.toFixed(3));
+    stage.style.setProperty('--sweep', sweep.toFixed(1));
+    stage.style.setProperty('--wm', wm.toFixed(3));
+    stage.style.setProperty('--p', p.toFixed(4));
+    const shown = Math.min(15, Math.floor(sec));
+    tc.textContent = `00:${String(shown).padStart(2, '0')} / 00:15`;
+    if (s !== seg) {
+      seg = s;
+      subs.forEach((el, i) => el.classList.toggle('on', i === s));
+      note.textContent = notes[s];
+    }
+  };
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; render(); });
+  }, { passive: true });
+  addEventListener('resize', render);
+  render();
+
+  /* Moonlight spotlight on materials */
+  document.querySelectorAll('.swatch').forEach((sw) => {
+    const box = sw.querySelector('.swatch-img');
+    box.addEventListener('pointermove', (e) => {
+      const r = box.getBoundingClientRect();
+      box.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      box.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    });
+    sw.querySelector('button').addEventListener('click', () => sw.classList.toggle('is-lit'));
+  });
+  if (!matchMedia('(hover: hover)').matches) {
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => en.target.classList.toggle('is-lit', en.isIntersecting)), { rootMargin: '-35% 0px -35% 0px' });
+    document.querySelectorAll('.swatch').forEach((sw) => io.observe(sw));
+  }
+
+  /* Preorder form: handled on the page, nothing is sent */
+  const form = document.getElementById('reserve-form');
+  const err = document.getElementById('r-error');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      err.textContent = !name ? '請填寫稱呼。' : '請填寫有效的 Email，例如 name@example.com。';
+      err.hidden = false;
+      (!name ? form.name : form.email).focus();
+      return;
+    }
+    const done = document.createElement('p');
+    done.className = 'done';
+    done.setAttribute('role', 'status');
+    done.textContent = `${name}，已收到你的預約。試香卡會在上市前寄到 ${email}。（概念示範，實際不會寄出）`;
+    form.replaceWith(done);
+  });
+})();
+</script>
+</body>
+</html>
