@@ -1,0 +1,12 @@
+# 機密與本機檔案，不可以進倉庫
+.env*
+.dev.vars*
+*.pem
+*.key
+*.p12
+*.pfx
+.wrangler/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
