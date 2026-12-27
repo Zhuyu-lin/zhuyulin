@@ -1,7 +1,7 @@
 {
   "name": "zhuyulin",
   "compatibility_date": "2026-12-27",
-  "assets": { "directory": "./public" },
+  "assets": { "directory": "./public", "not_found_handling": "404-page" },
   "routes": [
     { "pattern": "zhuyulin.com", "custom_domain": true },
     { "pattern": "www.zhuyulin.com", "custom_domain": true }
