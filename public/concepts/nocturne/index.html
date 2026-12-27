@@ -42,10 +42,12 @@ img { max-width: 100%; display: block; }
 .bar {
   position: fixed; inset: 0 0 auto; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: calc(16px + env(safe-area-inset-top, 0px)) var(--gutter) 16px;
-  background: linear-gradient(to bottom, rgba(10, 12, 14, 0.85), transparent);
+  padding: calc(16px + env(safe-area-inset-top, 0px)) var(--gutter) 28px;
+  background: linear-gradient(to bottom, var(--basalt) 58%, rgba(10, 12, 14, 0.82) 76%, transparent);
+  pointer-events: none;
 }
-.mark { font: 400 1.375rem/1 var(--display); letter-spacing: 0.32em; text-decoration: none; }
+.bar a { pointer-events: auto; }
+.mark { padding: 11px 0; font: 400 1.375rem/1 var(--display); letter-spacing: 0.32em; text-decoration: none; }
 .mark small { font: 300 0.8125rem var(--body); letter-spacing: 0.3em; margin-left: 10px; color: var(--haze); }
 .bar-cta {
   font-size: 0.875rem; text-decoration: none; padding: 9px 18px;
@@ -117,7 +119,7 @@ img { max-width: 100%; display: block; }
 .materials h2, .reserve h2 {
   margin: 0; font: 500 clamp(1.75rem, 3.6vw, 3rem)/1.4 var(--body); letter-spacing: 0.1em; text-wrap: balance;
 }
-.lede { margin: 16px 0 0; max-width: 32em; color: var(--haze); }
+.lede { text-wrap: pretty; margin: 16px 0 0; max-width: 32em; color: var(--haze); }
 .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); margin-top: clamp(40px, 5vw, 64px); }
 .swatch { margin: 0; }
 .swatch-img {
@@ -159,7 +161,8 @@ input:focus, select:focus { border-color: var(--amber); outline: none; }
 .error { margin: 0; color: #f0a48a; font-size: 0.875rem; }
 
 footer { padding: 40px var(--gutter) calc(40px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); color: var(--haze); font-size: 0.8125rem; }
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; }
+footer a { display: inline-block; padding: 10px 0; }
 
 @media (max-width: 760px) {
   .mark small { display: none; }
@@ -168,6 +171,10 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .note { display: none; }
   .playhead { grid-template-columns: auto 1fr; }
   .wordmark { top: 13vh; }
+  .subs p { bottom: 0; }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .swatch figcaption { flex-direction: column; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .film { height: auto; }
